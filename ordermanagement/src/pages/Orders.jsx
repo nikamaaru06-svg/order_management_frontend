@@ -67,6 +67,37 @@ const OrdersPage = () => {
     setLoading(false);
 
   };
+  const getOrderAge = (orderDate) => {
+  if (!orderDate) return 0;
+
+  const diffMs =
+    new Date().getTime() - new Date(orderDate).getTime();
+
+  return Math.floor(diffMs / (1000 * 60));
+};
+
+const isOlderThan15Min = (orderDate) => {
+  return getOrderAge(orderDate) >= 15;
+};
+
+const getCompletionTime = (orderDate, completedAt) => {
+  if (!orderDate || !completedAt) return "-";
+
+  const diffMs =
+    new Date(completedAt).getTime() -
+    new Date(orderDate).getTime();
+
+  const totalMinutes = Math.floor(diffMs / (1000 * 60));
+
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) {
+    return `${minutes} min`;
+  }
+
+  return `${hours}h ${minutes}m`;
+};
 
   const fetchOrders = async () => {
 
@@ -336,6 +367,7 @@ Thank you 🙏`;
               <th>Qty</th>
               <th>Date</th>
               <th>Status</th>
+              <th>Completed Time</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -357,9 +389,21 @@ Thank you 🙏`;
 
                   <td>{o.customer?.custId}</td>
                   <td>{o.quantity}</td>
-                  <td>{o.orderDate}</td>
+                <td>
+  {new Date(o.orderDate).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  })}
+ </td>
                   <td>{o.status?.statusName}</td>
-
+                  
+<td>
+  {o.status?.statusId === 3
+    ? getCompletionTime(o.orderDate, o.completedAt)
+    : "-"}
+</td>
                   <td>
 
                     {o.status?.statusId === 1 && (
@@ -428,7 +472,16 @@ Thank you 🙏`;
   filtered.map((o) => (
 
     <div key={o.orderId} className="order-card">
-
+  <div className="card-row">
+        <span></span>
+        <b
+  style={{
+    color: isOlderThan15Min(o.orderDate) ? "red" : "green"
+  }}
+>
+  {getOrderAge(o.orderDate)} min
+</b>
+      </div>
       <div className="card-row">
         <span>Customer</span>
         <b>{o.customer?.custId}</b>
@@ -441,13 +494,25 @@ Thank you 🙏`;
 
       <div className="card-row">
         <span>Date</span>
-        <b>{o.orderDate}</b>
+            <b>
+  {new Date(o.orderDate).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  })}
+</b>
       </div>
 
       <div className="card-row">
         <span>Status</span>
         <b>{o.status?.statusName}</b>
       </div>
+      <div className="card-row">
+  <div className="card-row">
+
+</div>
+</div>
 
       <div className="card-actions">
 

@@ -1,41 +1,146 @@
+/* ===== LAYOUT ===== */
+
 .layout {
   display: flex;
   min-height: 100vh;
 }
 
-/* MAIN AREA */
+/* ===== SIDEBAR ===== */
 
-.main {
-  flex: 1;
-  margin-left: 240px;
+.sidebar {
+  width: 240px;
+  height: 100vh;
+  background: #111827;
+  color: white;
+  padding: 20px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  transition: all 0.3s ease;
+  z-index: 1000;
+}
+
+.sidebar.collapse {
+  width: 70px;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.close-btn {
+  display: none;
+  cursor: pointer;
+}
+
+.collapse-btn {
+  margin: 15px 0;
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.sidebar nav {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar a {
+  text-decoration: none;
+  color: #9ca3af;
+  padding: 12px;
+  border-radius: 8px;
   transition: 0.3s;
 }
 
-/* CONTENT */
-
-.content {
-  padding: 20px;
+.sidebar a:hover,
+.sidebar a.active {
+  background: #1f2937;
+  color: white;
 }
 
-/* HEADER FIX HEIGHT (optional but recommended) */
+.sidebar.collapse span {
+  display: none;
+}
+
+/* ===== MAIN CONTENT ===== */
+
+.main {
+  margin-left: 240px;
+  width: calc(100% - 240px);
+  min-height: 100vh;
+  background: #f4f6f9;
+  transition: all 0.3s ease;
+}
+
+.sidebar.collapse ~ .main {
+  margin-left: 70px;
+  width: calc(100% - 70px);
+}
+
+/* ===== HEADER ===== */
 
 .header {
   height: 60px;
   background: white;
+  padding: 0 20px;
   display: flex;
   align-items: center;
-  padding: 0 20px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  justify-content: space-between;
+  border-bottom: 1px solid #e5e7eb;
 }
 
-/* TABLET & MOBILE */
+/* ===== MOBILE TOPBAR ===== */
+
+.mobile-topbar {
+  display: none;
+  height: 60px;
+  background: #111827;
+  color: white;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 15px;
+}
+
+/* ===== MOBILE ===== */
 
 @media (max-width: 768px) {
 
-  .main {
-    margin-left: 0;
+  .mobile-topbar {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 1001;
   }
 
+  .layout {
+    display: block;
+  }
+
+  .sidebar {
+    left: -260px;
+    width: 240px;
+  }
+
+  .sidebar.show {
+    left: 0;
+  }
+
+  .close-btn {
+    display: block;
+  }
+
+  .main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    min-height: 100vh;
+  }
+
+  .header {
+    display: none;
+  }
 }

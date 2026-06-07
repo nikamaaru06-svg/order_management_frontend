@@ -5,87 +5,71 @@ import "../styles/orders.css";
 import "../styles/mobile.css";
 
 const UserOrdersPage = () => {
-
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("PENDING");
-
-  // ✅ Safe user fetch
-  const user = JSON.parse(localStorage.getItem("user")) || {};
-  const loginUserId = Number(user.id || localStorage.getItem("userId"));
-
-  /* ================= LOAD USER ORDERS ================= */
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     fetchOrders();
+
     const interval = setInterval(fetchOrders, 5000);
+
     return () => clearInterval(interval);
   }, []);
- const fetchOrders = async () => {
-  try {
-    const res = await api.get("/orders/today");
 
-    const filteredOrders = res.data.filter(
-      (o) =>
-        o.assignedUser &&
-        o.assignedUser.role?.toUpperCase() !== "ROLE_ADMIN"
-    );
+  const fetchOrders = async () => {
+    try {
+      const res = await api.get("/orders/today");
 
-    setOrders(filteredOrders);
-    setLoading(false);
+      const filteredOrders = res.data.filter(
+        (o) =>
+          o.assignedUser &&
+          o.assignedUser.role?.toUpperCase() !== "ROLE_ADMIN"
+      );
 
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to load orders");
-    setLoading(false);
-  }
-};
-  if (loading) return <h3>Loading...</h3>;
-  /* ================= COUNT BY STATUS ================= */
-
-  const countByStatus = (statusId) => {
-    return orders.filter((o) => o.status?.statusId === statusId).length;
+      setOrders(filteredOrders);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to load orders");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  /* ================= FILTER BY TAB ================= */
-
   const filtered = orders.filter((o) => {
-    if (activeTab === "PENDING") return o.status?.statusId === 1;
-    if (activeTab === "PROCESS") return o.status?.statusId === 2;
-    if (activeTab === "COMPLETED") return o.status?.statusId === 3;
-    return false;
+    const keyword = search.toLowerCase();
+
+    return (
+      o.customer?.custId?.toLowerCase()?.includes(keyword) ||
+      o.assignedUser?.username?.toLowerCase()?.includes(keyword) ||
+      o.paymentMode?.mode?.toLowerCase()?.includes(keyword) ||
+      o.status?.statusName?.toLowerCase()?.includes(keyword)
+    );
   });
 
-  if (loading) return <h3>Loading...</h3>;
+  if (loading) {
+    return <h3>Loading...</h3>;
+  }
 
   return (
     <div className="customer-container">
-
       {/* HEADER */}
       <div className="customer-header">
         <h2>User Orders</h2>
-       
       </div>
 
-      {/* TABS */}
-      <div className="tabs">
-        {[
-          { name: "PENDING", id: 1 },
-          { name: "PROCESS", id: 2 },
-          { name: "COMPLETED", id: 3 }
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            className={`tab-btn ${activeTab === tab.name ? "active" : ""}`}
-            onClick={() => setActiveTab(tab.name)}
-          >
-            {tab.name}
-            <span className="badge">{countByStatus(tab.id)}</span>
-          </button>
-        ))}
+      {/* SEARCH */}
+      <div className="search-container">
+        <input
+          type="text"
+          placeholder="Search Customer, User, Payment, Status..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="search-input"
+        />
       </div>
 
-      {/* TABLE VIEW */}
+      {/* DESKTOP TABLE */}
       <div className="table-wrapper">
         <table className="customer-table">
           <thead>
@@ -111,10 +95,28 @@ const UserOrdersPage = () => {
                 <tr key={o.orderId}>
                   <td>{o.customer?.custId}</td>
                   <td>{o.quantity}</td>
-                  <td>{o.orderDate}</td>
-                  <td>{o.assignedUser?.username || "Not Assigned"}</td>
-                  <td>{o.paymentMode?.mode || "UNPAID"}</td>
-                  <td>{o.status?.statusName}</td>
+                  <td>
+                    {new Date(o.orderDate).toLocaleString()}
+                  </td>
+                  <td>
+                    {o.assignedUser?.username || "Not Assigned"}
+                  </td>
+                  <td>
+                    {o.paymentMode?.mode || "UNPAID"}
+                  </td>
+                  <td>
+                    <span
+                      className={`status-badge ${
+                        o.status?.statusId === 1
+                          ? "pending"
+                          : o.status?.statusId === 2
+                          ? "process"
+                          : "completed"
+                      }`}
+                    >
+                      {o.status?.statusName}
+                    </span>
+                  </td>
                 </tr>
               ))
             )}
@@ -122,20 +124,58 @@ const UserOrdersPage = () => {
         </table>
       </div>
 
-      {/* MOBILE VIEW */}
+      {/* MOBILE CARDS */}
       <div className="mobile-cards">
-        {filtered.map((o) => (
-          <div className="customer-card" key={o.orderId}>
-            <p><strong>Customer:</strong> {o.customer?.custId}</p>
-            <p><strong>Quantity:</strong> {o.quantity}</p>
-            <p><strong>Date:</strong> {o.orderDate}</p>
-            <p><strong>Working By:</strong> {o.assignedUser?.username || "Not Assigned"}</p>
-            <p><strong>Payment:</strong> {o.paymentMode?.mode || "UNPAID"}</p>
-            <p><strong>Status:</strong> {o.status?.statusName}</p>
+        {filtered.length === 0 ? (
+          <div className="customer-card">
+            No Orders Found
           </div>
-        ))}
-      </div>
+        ) : (
+          filtered.map((o) => (
+            <div className="customer-card" key={o.orderId}>
+              <p>
+                <strong>Customer:</strong>{" "}
+                {o.customer?.custId}
+              </p>
 
+              <p>
+                <strong>Quantity:</strong>{" "}
+                {o.quantity}
+              </p>
+
+              <p>
+                <strong>Date:</strong>{" "}
+                {new Date(o.orderDate).toLocaleString()}
+              </p>
+
+              <p>
+                <strong>Working By:</strong>{" "}
+                {o.assignedUser?.username || "Not Assigned"}
+              </p>
+
+              <p>
+                <strong>Payment:</strong>{" "}
+                {o.paymentMode?.mode || "UNPAID"}
+              </p>
+
+              <p>
+                <strong>Status:</strong>{" "}
+                <span
+                  className={`status-badge ${
+                    o.status?.statusId === 1
+                      ? "pending"
+                      : o.status?.statusId === 2
+                      ? "process"
+                      : "completed"
+                  }`}
+                >
+                  {o.status?.statusName}
+                </span>
+              </p>
+            </div>
+          ))
+        )}
+      </div>
     </div>
   );
 };

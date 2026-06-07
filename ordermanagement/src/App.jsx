@@ -3,6 +3,7 @@ import Login from "./pages/Login";
 import AdminDashboard from "./pages/Dashboard";
 import Orders from "./pages/Orders";
 import Customers from "./pages/Customers";
+import AuditLogs from "./pages/AuditLogs";
 import Users from "./pages/Users";
 import Layout from "./layout/Layout";
 import PrivateRoute from "./routes/PrivateRoute";
@@ -35,6 +36,14 @@ function App() {
         element={
           <PrivateRoute roles={["admin"]}>
             <Layout><Customers /></Layout>
+          </PrivateRoute>
+        }
+      />
+       <Route
+        path="/auditlog"
+        element={
+          <PrivateRoute roles={["admin"]}>
+            <Layout><AuditLogs /></Layout>
           </PrivateRoute>
         }
       />

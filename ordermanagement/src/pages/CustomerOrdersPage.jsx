@@ -54,6 +54,7 @@ const CustomerOrdersPage = () => {
                   <th>Date</th>
                   <th>Status</th>
                   <th>Payment</th>
+                  <th>Completed Time</th>
                 </tr>
               </thead>
 
@@ -65,6 +66,11 @@ const CustomerOrdersPage = () => {
                     <td>{o.orderDate}</td>
                     <td>{o.status?.statusName}</td>
                     <td>{o.paymentMode?.mode || "-"}</td>
+                    <td>
+  {o.completedAt
+    ? new Date(o.completedAt).toLocaleString()
+    : "-"}
+</td>
                   </tr>
                 ))}
               </tbody>
@@ -103,8 +109,17 @@ const CustomerOrdersPage = () => {
                   <span>Payment</span>
                   <b>{o.paymentMode?.mode || "-"}</b>
                 </div>
+                <div className="card-row">
+  <span>Completed</span>
+  <b>
+    {o.completedAt
+      ? new Date(o.completedAt).toLocaleString()
+      : "-"}
+  </b>
+</div>
 
               </div>
+              
 
             ))}
 

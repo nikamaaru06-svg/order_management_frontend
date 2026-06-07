@@ -29,6 +29,10 @@ const Sidebar = () => {
         </button>
 
         <nav>
+          
+          <Link to="/orders" onClick={() => setOpen(false)} className={isActive("/orders") ? "active" : ""}>
+            <span>Orders</span>
+          </Link>
           {user?.role === "admin" && (
             <>
               <Link to="/admin" onClick={() => setOpen(false)} className={isActive("/admin") ? "active" : ""}>
@@ -41,12 +45,13 @@ const Sidebar = () => {
                 <Link to="/users" onClick={() => setOpen(false)} className={isActive("/users") ? "active" : ""}>
             <span>Users</span>
           </Link> 
+          
+          <Link to="/auditlog" onClick={() => setOpen(false)} className={isActive("/auditlog") ? "active" : ""}>
+            <span>AuditLog</span>
+          </Link>
             </>
           )}
 
-          <Link to="/orders" onClick={() => setOpen(false)} className={isActive("/orders") ? "active" : ""}>
-            <span>Orders</span>
-          </Link>
            
         </nav>
       </div>

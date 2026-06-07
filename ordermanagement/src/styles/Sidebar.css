@@ -12,16 +12,20 @@
 
 /* SIDEBAR */
 
-.sidebar {
-  width: 240px;
-  height: 100vh;
-  background: #111827;
-  color: white;
-  padding: 20px;
-  position: fixed;
-  transition: 0.3s;
-}
 
+
+@media (max-width:768px){
+
+  .sidebar{
+    width:220px;
+    left:-220px;
+  }
+
+  .sidebar.show{
+    left:0;
+  }
+
+}
 .sidebar.collapse {
   width: 70px;
 }
